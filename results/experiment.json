@@ -1,0 +1,1253 @@
+{
+  "add-format" : {
+    "id" : "add-format",
+    "ownTestsPass" : true,
+    "contracts" : {
+      "changed" : [ "catalog-service" ],
+      "plan" : {
+        "verdict" : "SAFE",
+        "order" : [ "catalog-service" ]
+      },
+      "pairs" : [ {
+        "pair" : {
+          "consumer" : "loan-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "catalog-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 5,
+        "problems" : [ ]
+      }, {
+        "pair" : {
+          "consumer" : "notice-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "catalog-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 1,
+        "problems" : [ ]
+      } ]
+    },
+    "journeys" : {
+      "plan" : {
+        "verdict" : "SAFE",
+        "order" : [ "catalog-service" ]
+      },
+      "steps" : [ {
+        "newServices" : [ "catalog-service" ],
+        "failedJourneys" : [ ]
+      } ]
+    }
+  },
+  "add-then-use" : {
+    "id" : "add-then-use",
+    "ownTestsPass" : true,
+    "contracts" : {
+      "changed" : [ "member-service", "notice-service" ],
+      "plan" : {
+        "verdict" : "SAFE_IN_ORDER",
+        "order" : [ "member-service", "notice-service" ]
+      },
+      "pairs" : [ {
+        "pair" : {
+          "consumer" : "loan-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "member-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 3,
+        "problems" : [ ]
+      }, {
+        "pair" : {
+          "consumer" : "notice-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "member-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 1,
+        "problems" : [ ]
+      }, {
+        "pair" : {
+          "consumer" : "notice-service",
+          "consumerVersion" : "NEW",
+          "provider" : "member-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 1,
+        "problems" : [ ]
+      }, {
+        "pair" : {
+          "consumer" : "notice-service",
+          "consumerVersion" : "NEW",
+          "provider" : "member-service",
+          "providerVersion" : "RELEASED"
+        },
+        "examples" : 1,
+        "problems" : [ {
+          "example" : "a request for how to reach a member",
+          "details" : [ "body: $ Actual map is missing the following keys: preferredName" ]
+        } ]
+      } ]
+    },
+    "journeys" : {
+      "plan" : {
+        "verdict" : "SAFE_IN_ORDER",
+        "order" : [ "member-service", "notice-service" ]
+      },
+      "steps" : [ {
+        "newServices" : [ "member-service" ],
+        "failedJourneys" : [ ]
+      }, {
+        "newServices" : [ "member-service", "notice-service" ],
+        "failedJourneys" : [ ]
+      }, {
+        "newServices" : [ "notice-service" ],
+        "failedJourneys" : [ "REQ-JRN-005: exactly the readers with late books get a reminder with the right fee" ]
+      } ]
+    }
+  },
+  "both-names" : {
+    "id" : "both-names",
+    "ownTestsPass" : true,
+    "contracts" : {
+      "changed" : [ "catalog-service" ],
+      "plan" : {
+        "verdict" : "SAFE",
+        "order" : [ "catalog-service" ]
+      },
+      "pairs" : [ {
+        "pair" : {
+          "consumer" : "loan-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "catalog-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 5,
+        "problems" : [ ]
+      }, {
+        "pair" : {
+          "consumer" : "notice-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "catalog-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 1,
+        "problems" : [ ]
+      } ]
+    },
+    "journeys" : {
+      "plan" : {
+        "verdict" : "SAFE",
+        "order" : [ "catalog-service" ]
+      },
+      "steps" : [ {
+        "newServices" : [ "catalog-service" ],
+        "failedJourneys" : [ ]
+      } ]
+    }
+  },
+  "call-missing-address" : {
+    "id" : "call-missing-address",
+    "ownTestsPass" : true,
+    "contracts" : {
+      "changed" : [ "loan-service" ],
+      "plan" : {
+        "verdict" : "BLOCKED",
+        "order" : [ ]
+      },
+      "pairs" : [ {
+        "pair" : {
+          "consumer" : "loan-service",
+          "consumerVersion" : "NEW",
+          "provider" : "catalog-service",
+          "providerVersion" : "RELEASED"
+        },
+        "examples" : 5,
+        "problems" : [ {
+          "example" : "a checkout of a book with a copy on the shelf",
+          "details" : [ "status: expected status of 201 but was 404" ]
+        }, {
+          "example" : "a checkout of a book with no copies left",
+          "details" : [ "status: expected status of 409 but was 404" ]
+        } ]
+      }, {
+        "pair" : {
+          "consumer" : "notice-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "loan-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 2,
+        "problems" : [ ]
+      } ]
+    },
+    "journeys" : {
+      "plan" : {
+        "verdict" : "BLOCKED",
+        "order" : [ ]
+      },
+      "steps" : [ {
+        "newServices" : [ "loan-service" ],
+        "failedJourneys" : [ "REQ-JRN-001: a reader borrows a book for three weeks and brings it back", "REQ-JRN-002: the last copy goes to one reader, and the next one is told why not", "REQ-JRN-004: a reader with a higher limit borrows another book" ]
+      } ]
+    }
+  },
+  "day-first-dates" : {
+    "id" : "day-first-dates",
+    "ownTestsPass" : true,
+    "contracts" : {
+      "changed" : [ "loan-service" ],
+      "plan" : {
+        "verdict" : "BLOCKED",
+        "order" : [ ]
+      },
+      "pairs" : [ {
+        "pair" : {
+          "consumer" : "notice-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "loan-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 2,
+        "problems" : [ {
+          "example" : "a request for late loans",
+          "details" : [ "body: $.loans[0].dueOn Expected '10/03/2026' to match '\\d{4}-\\d{2}-\\d{2}'" ]
+        } ]
+      } ]
+    },
+    "journeys" : {
+      "plan" : {
+        "verdict" : "BLOCKED",
+        "order" : [ ]
+      },
+      "steps" : [ {
+        "newServices" : [ "loan-service" ],
+        "failedJourneys" : [ "REQ-JRN-005: exactly the readers with late books get a reminder with the right fee" ]
+      } ]
+    }
+  },
+  "fee-per-day" : {
+    "id" : "fee-per-day",
+    "ownTestsPass" : true,
+    "contracts" : {
+      "changed" : [ "loan-service" ],
+      "plan" : {
+        "verdict" : "SAFE",
+        "order" : [ "loan-service" ]
+      },
+      "pairs" : [ {
+        "pair" : {
+          "consumer" : "notice-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "loan-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 2,
+        "problems" : [ ]
+      } ]
+    },
+    "journeys" : {
+      "plan" : {
+        "verdict" : "BLOCKED",
+        "order" : [ ]
+      },
+      "steps" : [ {
+        "newServices" : [ "loan-service" ],
+        "failedJourneys" : [ "REQ-JRN-005: exactly the readers with late books get a reminder with the right fee" ]
+      } ]
+    }
+  },
+  "first-page-only" : {
+    "id" : "first-page-only",
+    "ownTestsPass" : true,
+    "contracts" : {
+      "changed" : [ "loan-service" ],
+      "plan" : {
+        "verdict" : "SAFE",
+        "order" : [ "loan-service" ]
+      },
+      "pairs" : [ {
+        "pair" : {
+          "consumer" : "notice-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "loan-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 2,
+        "problems" : [ ]
+      } ]
+    },
+    "journeys" : {
+      "plan" : {
+        "verdict" : "BLOCKED",
+        "order" : [ ]
+      },
+      "steps" : [ {
+        "newServices" : [ "loan-service" ],
+        "failedJourneys" : [ "REQ-JRN-005: exactly the readers with late books get a reminder with the right fee" ]
+      } ]
+    }
+  },
+  "hide-email" : {
+    "id" : "hide-email",
+    "ownTestsPass" : true,
+    "contracts" : {
+      "changed" : [ "member-service" ],
+      "plan" : {
+        "verdict" : "BLOCKED",
+        "order" : [ ]
+      },
+      "pairs" : [ {
+        "pair" : {
+          "consumer" : "loan-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "member-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 3,
+        "problems" : [ ]
+      }, {
+        "pair" : {
+          "consumer" : "notice-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "member-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 1,
+        "problems" : [ {
+          "example" : "a request for how to reach a member",
+          "details" : [ "body: $ Actual map is missing the following keys: email" ]
+        } ]
+      } ]
+    },
+    "journeys" : {
+      "plan" : {
+        "verdict" : "BLOCKED",
+        "order" : [ ]
+      },
+      "steps" : [ {
+        "newServices" : [ "member-service" ],
+        "failedJourneys" : [ "REQ-JRN-005: exactly the readers with late books get a reminder with the right fee" ]
+      } ]
+    }
+  },
+  "include-due-today" : {
+    "id" : "include-due-today",
+    "ownTestsPass" : true,
+    "contracts" : {
+      "changed" : [ "loan-service" ],
+      "plan" : {
+        "verdict" : "SAFE",
+        "order" : [ "loan-service" ]
+      },
+      "pairs" : [ {
+        "pair" : {
+          "consumer" : "notice-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "loan-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 2,
+        "problems" : [ ]
+      } ]
+    },
+    "journeys" : {
+      "plan" : {
+        "verdict" : "BLOCKED",
+        "order" : [ ]
+      },
+      "steps" : [ {
+        "newServices" : [ "loan-service" ],
+        "failedJourneys" : [ "REQ-JRN-005: exactly the readers with late books get a reminder with the right fee" ]
+      } ]
+    }
+  },
+  "loan-period-as-text" : {
+    "id" : "loan-period-as-text",
+    "ownTestsPass" : true,
+    "contracts" : {
+      "changed" : [ "catalog-service" ],
+      "plan" : {
+        "verdict" : "BLOCKED",
+        "order" : [ ]
+      },
+      "pairs" : [ {
+        "pair" : {
+          "consumer" : "loan-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "catalog-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 5,
+        "problems" : [ {
+          "example" : "a request for the loan period of a book",
+          "details" : [ "body: $.loanDays Expected 'P21D' (String) to be an integer" ]
+        } ]
+      }, {
+        "pair" : {
+          "consumer" : "notice-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "catalog-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 1,
+        "problems" : [ ]
+      } ]
+    },
+    "journeys" : {
+      "plan" : {
+        "verdict" : "BLOCKED",
+        "order" : [ ]
+      },
+      "steps" : [ {
+        "newServices" : [ "catalog-service" ],
+        "failedJourneys" : [ "REQ-JRN-001: a reader borrows a book for three weeks and brings it back", "REQ-JRN-002: the last copy goes to one reader, and the next one is told why not", "REQ-JRN-004: a reader with a higher limit borrows another book" ]
+      } ]
+    }
+  },
+  "lower-case-status" : {
+    "id" : "lower-case-status",
+    "ownTestsPass" : true,
+    "contracts" : {
+      "changed" : [ "member-service" ],
+      "plan" : {
+        "verdict" : "BLOCKED",
+        "order" : [ ]
+      },
+      "pairs" : [ {
+        "pair" : {
+          "consumer" : "loan-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "member-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 3,
+        "problems" : [ {
+          "example" : "a check of whether a suspended member may borrow",
+          "details" : [ "body: $.status Expected 'suspended' (String) to be equal to 'SUSPENDED' (String)" ]
+        }, {
+          "example" : "a check of whether an active member may borrow",
+          "details" : [ "body: $.status Expected 'active' (String) to be equal to 'ACTIVE' (String)" ]
+        } ]
+      }, {
+        "pair" : {
+          "consumer" : "notice-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "member-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 1,
+        "problems" : [ ]
+      } ]
+    },
+    "journeys" : {
+      "plan" : {
+        "verdict" : "BLOCKED",
+        "order" : [ ]
+      },
+      "steps" : [ {
+        "newServices" : [ "member-service" ],
+        "failedJourneys" : [ "REQ-JRN-001: a reader borrows a book for three weeks and brings it back", "REQ-JRN-002: the last copy goes to one reader, and the next one is told why not", "REQ-JRN-004: a reader with a higher limit borrows another book", "m2 gets 409 MEMBER_SUSPENDED", "m4 gets 409 LOAN_LIMIT_REACHED" ]
+      } ]
+    }
+  },
+  "lower-case-status-everywhere" : {
+    "id" : "lower-case-status-everywhere",
+    "ownTestsPass" : true,
+    "contracts" : {
+      "changed" : [ "loan-service", "member-service" ],
+      "plan" : {
+        "verdict" : "BLOCKED",
+        "order" : [ ]
+      },
+      "pairs" : [ {
+        "pair" : {
+          "consumer" : "loan-service",
+          "consumerVersion" : "NEW",
+          "provider" : "member-service",
+          "providerVersion" : "RELEASED"
+        },
+        "examples" : 3,
+        "problems" : [ {
+          "example" : "a check of whether a suspended member may borrow",
+          "details" : [ "body: $.status Expected 'SUSPENDED' (String) to be equal to 'suspended' (String)" ]
+        }, {
+          "example" : "a check of whether an active member may borrow",
+          "details" : [ "body: $.status Expected 'ACTIVE' (String) to be equal to 'active' (String)" ]
+        } ]
+      }, {
+        "pair" : {
+          "consumer" : "notice-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "loan-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 2,
+        "problems" : [ ]
+      }, {
+        "pair" : {
+          "consumer" : "loan-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "member-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 3,
+        "problems" : [ {
+          "example" : "a check of whether a suspended member may borrow",
+          "details" : [ "body: $.status Expected 'suspended' (String) to be equal to 'SUSPENDED' (String)" ]
+        }, {
+          "example" : "a check of whether an active member may borrow",
+          "details" : [ "body: $.status Expected 'active' (String) to be equal to 'ACTIVE' (String)" ]
+        } ]
+      }, {
+        "pair" : {
+          "consumer" : "notice-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "member-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 1,
+        "problems" : [ ]
+      } ]
+    },
+    "journeys" : {
+      "plan" : {
+        "verdict" : "BLOCKED",
+        "order" : [ ]
+      },
+      "steps" : [ {
+        "newServices" : [ "loan-service" ],
+        "failedJourneys" : [ "REQ-JRN-001: a reader borrows a book for three weeks and brings it back", "REQ-JRN-002: the last copy goes to one reader, and the next one is told why not", "REQ-JRN-004: a reader with a higher limit borrows another book", "m2 gets 409 MEMBER_SUSPENDED", "m4 gets 409 LOAN_LIMIT_REACHED" ]
+      }, {
+        "newServices" : [ "member-service" ],
+        "failedJourneys" : [ "REQ-JRN-001: a reader borrows a book for three weeks and brings it back", "REQ-JRN-002: the last copy goes to one reader, and the next one is told why not", "REQ-JRN-004: a reader with a higher limit borrows another book", "m2 gets 409 MEMBER_SUSPENDED", "m4 gets 409 LOAN_LIMIT_REACHED" ]
+      } ]
+    }
+  },
+  "move-checkouts" : {
+    "id" : "move-checkouts",
+    "ownTestsPass" : true,
+    "contracts" : {
+      "changed" : [ "catalog-service" ],
+      "plan" : {
+        "verdict" : "BLOCKED",
+        "order" : [ ]
+      },
+      "pairs" : [ {
+        "pair" : {
+          "consumer" : "loan-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "catalog-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 5,
+        "problems" : [ {
+          "example" : "a checkout of a book with a copy on the shelf",
+          "details" : [ "status: expected status of 201 but was 404" ]
+        }, {
+          "example" : "a checkout of a book with no copies left",
+          "details" : [ "status: expected status of 409 but was 404" ]
+        } ]
+      }, {
+        "pair" : {
+          "consumer" : "notice-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "catalog-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 1,
+        "problems" : [ ]
+      } ]
+    },
+    "journeys" : {
+      "plan" : {
+        "verdict" : "BLOCKED",
+        "order" : [ ]
+      },
+      "steps" : [ {
+        "newServices" : [ "catalog-service" ],
+        "failedJourneys" : [ "REQ-JRN-001: a reader borrows a book for three weeks and brings it back", "REQ-JRN-002: the last copy goes to one reader, and the next one is told why not", "REQ-JRN-004: a reader with a higher limit borrows another book" ]
+      } ]
+    }
+  },
+  "move-late-fee" : {
+    "id" : "move-late-fee",
+    "ownTestsPass" : true,
+    "contracts" : {
+      "changed" : [ "loan-service" ],
+      "plan" : {
+        "verdict" : "BLOCKED",
+        "order" : [ ]
+      },
+      "pairs" : [ {
+        "pair" : {
+          "consumer" : "notice-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "loan-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 2,
+        "problems" : [ {
+          "example" : "a request for late loans",
+          "details" : [ "body: $.loans[0] Actual map is missing the following keys: lateFeeCents" ]
+        } ]
+      } ]
+    },
+    "journeys" : {
+      "plan" : {
+        "verdict" : "BLOCKED",
+        "order" : [ ]
+      },
+      "steps" : [ {
+        "newServices" : [ "loan-service" ],
+        "failedJourneys" : [ "REQ-JRN-005: exactly the readers with late books get a reminder with the right fee" ]
+      } ]
+    }
+  },
+  "new-status" : {
+    "id" : "new-status",
+    "ownTestsPass" : true,
+    "contracts" : {
+      "changed" : [ "member-service" ],
+      "plan" : {
+        "verdict" : "SAFE",
+        "order" : [ "member-service" ]
+      },
+      "pairs" : [ {
+        "pair" : {
+          "consumer" : "loan-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "member-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 3,
+        "problems" : [ ]
+      }, {
+        "pair" : {
+          "consumer" : "notice-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "member-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 1,
+        "problems" : [ ]
+      } ]
+    },
+    "journeys" : {
+      "plan" : {
+        "verdict" : "BLOCKED",
+        "order" : [ ]
+      },
+      "steps" : [ {
+        "newServices" : [ "member-service" ],
+        "failedJourneys" : [ "REQ-JRN-002: the last copy goes to one reader, and the next one is told why not", "REQ-JRN-004: a reader with a higher limit borrows another book" ]
+      } ]
+    }
+  },
+  "no-copies-422" : {
+    "id" : "no-copies-422",
+    "ownTestsPass" : true,
+    "contracts" : {
+      "changed" : [ "catalog-service" ],
+      "plan" : {
+        "verdict" : "BLOCKED",
+        "order" : [ ]
+      },
+      "pairs" : [ {
+        "pair" : {
+          "consumer" : "loan-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "catalog-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 5,
+        "problems" : [ {
+          "example" : "a checkout of a book with no copies left",
+          "details" : [ "status: expected status of 409 but was 422" ]
+        } ]
+      }, {
+        "pair" : {
+          "consumer" : "notice-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "catalog-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 1,
+        "problems" : [ ]
+      } ]
+    },
+    "journeys" : {
+      "plan" : {
+        "verdict" : "BLOCKED",
+        "order" : [ ]
+      },
+      "steps" : [ {
+        "newServices" : [ "catalog-service" ],
+        "failedJourneys" : [ "REQ-JRN-002: the last copy goes to one reader, and the next one is told why not" ]
+      } ]
+    }
+  },
+  "optional-filter" : {
+    "id" : "optional-filter",
+    "ownTestsPass" : true,
+    "contracts" : {
+      "changed" : [ "loan-service" ],
+      "plan" : {
+        "verdict" : "SAFE",
+        "order" : [ "loan-service" ]
+      },
+      "pairs" : [ {
+        "pair" : {
+          "consumer" : "notice-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "loan-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 2,
+        "problems" : [ ]
+      } ]
+    },
+    "journeys" : {
+      "plan" : {
+        "verdict" : "SAFE",
+        "order" : [ "loan-service" ]
+      },
+      "steps" : [ {
+        "newServices" : [ "loan-service" ],
+        "failedJourneys" : [ ]
+      } ]
+    }
+  },
+  "plain-list" : {
+    "id" : "plain-list",
+    "ownTestsPass" : true,
+    "contracts" : {
+      "changed" : [ "loan-service" ],
+      "plan" : {
+        "verdict" : "BLOCKED",
+        "order" : [ ]
+      },
+      "pairs" : [ {
+        "pair" : {
+          "consumer" : "notice-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "loan-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 2,
+        "problems" : [ {
+          "example" : "a request for late loans",
+          "details" : [ "body: $ Type mismatch: Expected [{\"bookId\":\"b1\",\"dueOn\":\"2026-03-10\",\"id\":\"l1\",\"lateFeeCents\":150,\"memberId\":\"m1\",\"status\":\"OPEN\"}] (Array) to be the same type as {\"loans\":[{\"bookId\":\"b1\",\"dueOn\":\"2026-03-10\",\"lateFeeCents\":150,\"memberId\":\"m1\"}]} (Object)" ]
+        }, {
+          "example" : "a request for late loans when there are none",
+          "details" : [ "body: $ Type mismatch: Expected [] (Array) to be the same type as {\"loans\":[]} (Object)" ]
+        } ]
+      } ]
+    },
+    "journeys" : {
+      "plan" : {
+        "verdict" : "BLOCKED",
+        "order" : [ ]
+      },
+      "steps" : [ {
+        "newServices" : [ "loan-service" ],
+        "failedJourneys" : [ "REQ-JRN-005: exactly the readers with late books get a reminder with the right fee" ]
+      } ]
+    }
+  },
+  "read-missing-field" : {
+    "id" : "read-missing-field",
+    "ownTestsPass" : true,
+    "contracts" : {
+      "changed" : [ "notice-service" ],
+      "plan" : {
+        "verdict" : "BLOCKED",
+        "order" : [ ]
+      },
+      "pairs" : [ {
+        "pair" : {
+          "consumer" : "notice-service",
+          "consumerVersion" : "NEW",
+          "provider" : "member-service",
+          "providerVersion" : "RELEASED"
+        },
+        "examples" : 1,
+        "problems" : [ {
+          "example" : "a request for how to reach a member",
+          "details" : [ "body: $ Actual map is missing the following keys: preferredName" ]
+        } ]
+      } ]
+    },
+    "journeys" : {
+      "plan" : {
+        "verdict" : "BLOCKED",
+        "order" : [ ]
+      },
+      "steps" : [ {
+        "newServices" : [ "notice-service" ],
+        "failedJourneys" : [ "REQ-JRN-005: exactly the readers with late books get a reminder with the right fee" ]
+      } ]
+    }
+  },
+  "remove-shelf" : {
+    "id" : "remove-shelf",
+    "ownTestsPass" : true,
+    "contracts" : {
+      "changed" : [ "catalog-service" ],
+      "plan" : {
+        "verdict" : "SAFE",
+        "order" : [ "catalog-service" ]
+      },
+      "pairs" : [ {
+        "pair" : {
+          "consumer" : "loan-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "catalog-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 5,
+        "problems" : [ ]
+      }, {
+        "pair" : {
+          "consumer" : "notice-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "catalog-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 1,
+        "problems" : [ ]
+      } ]
+    },
+    "journeys" : {
+      "plan" : {
+        "verdict" : "SAFE",
+        "order" : [ "catalog-service" ]
+      },
+      "steps" : [ {
+        "newServices" : [ "catalog-service" ],
+        "failedJourneys" : [ ]
+      } ]
+    }
+  },
+  "rename-due-before" : {
+    "id" : "rename-due-before",
+    "ownTestsPass" : true,
+    "contracts" : {
+      "changed" : [ "loan-service" ],
+      "plan" : {
+        "verdict" : "BLOCKED",
+        "order" : [ ]
+      },
+      "pairs" : [ {
+        "pair" : {
+          "consumer" : "notice-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "loan-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 2,
+        "problems" : [ {
+          "example" : "a request for late loans",
+          "details" : [ "status: expected status of 200 but was 400", "body: $ Actual map is missing the following keys: loans" ]
+        }, {
+          "example" : "a request for late loans when there are none",
+          "details" : [ "status: expected status of 200 but was 400", "body: $ Actual map is missing the following keys: loans" ]
+        } ]
+      } ]
+    },
+    "journeys" : {
+      "plan" : {
+        "verdict" : "BLOCKED",
+        "order" : [ ]
+      },
+      "steps" : [ {
+        "newServices" : [ "loan-service" ],
+        "failedJourneys" : [ "REQ-JRN-005: exactly the readers with late books get a reminder with the right fee" ]
+      } ]
+    }
+  },
+  "rename-error-code" : {
+    "id" : "rename-error-code",
+    "ownTestsPass" : true,
+    "contracts" : {
+      "changed" : [ "member-service" ],
+      "plan" : {
+        "verdict" : "SAFE",
+        "order" : [ "member-service" ]
+      },
+      "pairs" : [ {
+        "pair" : {
+          "consumer" : "loan-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "member-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 3,
+        "problems" : [ ]
+      }, {
+        "pair" : {
+          "consumer" : "notice-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "member-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 1,
+        "problems" : [ ]
+      } ]
+    },
+    "journeys" : {
+      "plan" : {
+        "verdict" : "SAFE",
+        "order" : [ "member-service" ]
+      },
+      "steps" : [ {
+        "newServices" : [ "member-service" ],
+        "failedJourneys" : [ ]
+      } ]
+    }
+  },
+  "rename-title" : {
+    "id" : "rename-title",
+    "ownTestsPass" : true,
+    "contracts" : {
+      "changed" : [ "catalog-service" ],
+      "plan" : {
+        "verdict" : "BLOCKED",
+        "order" : [ ]
+      },
+      "pairs" : [ {
+        "pair" : {
+          "consumer" : "loan-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "catalog-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 5,
+        "problems" : [ ]
+      }, {
+        "pair" : {
+          "consumer" : "notice-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "catalog-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 1,
+        "problems" : [ {
+          "example" : "a request for the title of a book",
+          "details" : [ "body: $ Actual map is missing the following keys: title" ]
+        } ]
+      } ]
+    },
+    "journeys" : {
+      "plan" : {
+        "verdict" : "BLOCKED",
+        "order" : [ ]
+      },
+      "steps" : [ {
+        "newServices" : [ "catalog-service" ],
+        "failedJourneys" : [ "REQ-JRN-005: exactly the readers with late books get a reminder with the right fee" ]
+      } ]
+    }
+  },
+  "rename-title-everywhere" : {
+    "id" : "rename-title-everywhere",
+    "ownTestsPass" : true,
+    "contracts" : {
+      "changed" : [ "catalog-service", "notice-service" ],
+      "plan" : {
+        "verdict" : "BLOCKED",
+        "order" : [ ]
+      },
+      "pairs" : [ {
+        "pair" : {
+          "consumer" : "loan-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "catalog-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 5,
+        "problems" : [ ]
+      }, {
+        "pair" : {
+          "consumer" : "notice-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "catalog-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 1,
+        "problems" : [ {
+          "example" : "a request for the title of a book",
+          "details" : [ "body: $ Actual map is missing the following keys: title" ]
+        } ]
+      }, {
+        "pair" : {
+          "consumer" : "notice-service",
+          "consumerVersion" : "NEW",
+          "provider" : "catalog-service",
+          "providerVersion" : "RELEASED"
+        },
+        "examples" : 1,
+        "problems" : [ {
+          "example" : "a request for the title of a book",
+          "details" : [ "body: $ Actual map is missing the following keys: name" ]
+        } ]
+      } ]
+    },
+    "journeys" : {
+      "plan" : {
+        "verdict" : "BLOCKED",
+        "order" : [ ]
+      },
+      "steps" : [ {
+        "newServices" : [ "catalog-service" ],
+        "failedJourneys" : [ "REQ-JRN-005: exactly the readers with late books get a reminder with the right fee" ]
+      }, {
+        "newServices" : [ "notice-service" ],
+        "failedJourneys" : [ "REQ-JRN-005: exactly the readers with late books get a reminder with the right fee" ]
+      } ]
+    }
+  },
+  "rename-unread-field" : {
+    "id" : "rename-unread-field",
+    "ownTestsPass" : true,
+    "contracts" : {
+      "changed" : [ "catalog-service" ],
+      "plan" : {
+        "verdict" : "SAFE",
+        "order" : [ "catalog-service" ]
+      },
+      "pairs" : [ {
+        "pair" : {
+          "consumer" : "loan-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "catalog-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 5,
+        "problems" : [ ]
+      }, {
+        "pair" : {
+          "consumer" : "notice-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "catalog-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 1,
+        "problems" : [ ]
+      } ]
+    },
+    "journeys" : {
+      "plan" : {
+        "verdict" : "SAFE",
+        "order" : [ "catalog-service" ]
+      },
+      "steps" : [ {
+        "newServices" : [ "catalog-service" ],
+        "failedJourneys" : [ ]
+      } ]
+    }
+  },
+  "reorder-fields" : {
+    "id" : "reorder-fields",
+    "ownTestsPass" : true,
+    "contracts" : {
+      "changed" : [ "loan-service" ],
+      "plan" : {
+        "verdict" : "SAFE",
+        "order" : [ "loan-service" ]
+      },
+      "pairs" : [ {
+        "pair" : {
+          "consumer" : "notice-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "loan-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 2,
+        "problems" : [ ]
+      } ]
+    },
+    "journeys" : {
+      "plan" : {
+        "verdict" : "SAFE",
+        "order" : [ "loan-service" ]
+      },
+      "steps" : [ {
+        "newServices" : [ "loan-service" ],
+        "failedJourneys" : [ ]
+      } ]
+    }
+  },
+  "require-api-key" : {
+    "id" : "require-api-key",
+    "ownTestsPass" : true,
+    "contracts" : {
+      "changed" : [ "member-service" ],
+      "plan" : {
+        "verdict" : "BLOCKED",
+        "order" : [ ]
+      },
+      "pairs" : [ {
+        "pair" : {
+          "consumer" : "loan-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "member-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 3,
+        "problems" : [ {
+          "example" : "a check of a member that does not exist",
+          "details" : [ "status: expected status of 404 but was 401" ]
+        }, {
+          "example" : "a check of whether a suspended member may borrow",
+          "details" : [ "status: expected status of 200 but was 401", "header: Expected 'text/plain' to match 'application/json(;\\s?charset=[\\w\\-]+)?'", "body-content-type: Expected a body of 'application/json' but the actual content type was 'text/plain'" ]
+        }, {
+          "example" : "a check of whether an active member may borrow",
+          "details" : [ "status: expected status of 200 but was 401", "header: Expected 'text/plain' to match 'application/json(;\\s?charset=[\\w\\-]+)?'", "body-content-type: Expected a body of 'application/json' but the actual content type was 'text/plain'" ]
+        } ]
+      }, {
+        "pair" : {
+          "consumer" : "notice-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "member-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 1,
+        "problems" : [ {
+          "example" : "a request for how to reach a member",
+          "details" : [ "status: expected status of 200 but was 401", "header: Expected 'text/plain' to match 'application/json(;\\s?charset=[\\w\\-]+)?'", "body-content-type: Expected a body of 'application/json' but the actual content type was 'text/plain'" ]
+        } ]
+      } ]
+    },
+    "journeys" : {
+      "plan" : {
+        "verdict" : "BLOCKED",
+        "order" : [ ]
+      },
+      "steps" : [ {
+        "newServices" : [ "member-service" ],
+        "failedJourneys" : [ "REQ-JRN-001: a reader borrows a book for three weeks and brings it back", "REQ-JRN-002: the last copy goes to one reader, and the next one is told why not", "REQ-JRN-004: a reader with a higher limit borrows another book", "REQ-JRN-005: exactly the readers with late books get a reminder with the right fee", "m2 gets 409 MEMBER_SUSPENDED", "m4 gets 409 LOAN_LIMIT_REACHED", "m99 gets 404 MEMBER_NOT_FOUND" ]
+      } ]
+    }
+  },
+  "rewrite-search" : {
+    "id" : "rewrite-search",
+    "ownTestsPass" : true,
+    "contracts" : {
+      "changed" : [ "loan-service" ],
+      "plan" : {
+        "verdict" : "SAFE",
+        "order" : [ "loan-service" ]
+      },
+      "pairs" : [ {
+        "pair" : {
+          "consumer" : "notice-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "loan-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 2,
+        "problems" : [ ]
+      } ]
+    },
+    "journeys" : {
+      "plan" : {
+        "verdict" : "SAFE",
+        "order" : [ "loan-service" ]
+      },
+      "steps" : [ {
+        "newServices" : [ "loan-service" ],
+        "failedJourneys" : [ ]
+      } ]
+    }
+  },
+  "unknown-member-400" : {
+    "id" : "unknown-member-400",
+    "ownTestsPass" : true,
+    "contracts" : {
+      "changed" : [ "member-service" ],
+      "plan" : {
+        "verdict" : "BLOCKED",
+        "order" : [ ]
+      },
+      "pairs" : [ {
+        "pair" : {
+          "consumer" : "loan-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "member-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 3,
+        "problems" : [ {
+          "example" : "a check of a member that does not exist",
+          "details" : [ "status: expected status of 404 but was 400" ]
+        } ]
+      }, {
+        "pair" : {
+          "consumer" : "notice-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "member-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 1,
+        "problems" : [ ]
+      } ]
+    },
+    "journeys" : {
+      "plan" : {
+        "verdict" : "BLOCKED",
+        "order" : [ ]
+      },
+      "steps" : [ {
+        "newServices" : [ "member-service" ],
+        "failedJourneys" : [ "m99 gets 404 MEMBER_NOT_FOUND" ]
+      } ]
+    }
+  },
+  "wrap-in-data" : {
+    "id" : "wrap-in-data",
+    "ownTestsPass" : true,
+    "contracts" : {
+      "changed" : [ "catalog-service" ],
+      "plan" : {
+        "verdict" : "BLOCKED",
+        "order" : [ ]
+      },
+      "pairs" : [ {
+        "pair" : {
+          "consumer" : "loan-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "catalog-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 5,
+        "problems" : [ {
+          "example" : "a request for the loan period of a book",
+          "details" : [ "body: $ Actual map is missing the following keys: loanDays" ]
+        } ]
+      }, {
+        "pair" : {
+          "consumer" : "notice-service",
+          "consumerVersion" : "RELEASED",
+          "provider" : "catalog-service",
+          "providerVersion" : "NEW"
+        },
+        "examples" : 1,
+        "problems" : [ {
+          "example" : "a request for the title of a book",
+          "details" : [ "body: $ Actual map is missing the following keys: title" ]
+        } ]
+      } ]
+    },
+    "journeys" : {
+      "plan" : {
+        "verdict" : "BLOCKED",
+        "order" : [ ]
+      },
+      "steps" : [ {
+        "newServices" : [ "catalog-service" ],
+        "failedJourneys" : [ "REQ-JRN-001: a reader borrows a book for three weeks and brings it back", "REQ-JRN-002: the last copy goes to one reader, and the next one is told why not", "REQ-JRN-004: a reader with a higher limit borrows another book", "REQ-JRN-005: exactly the readers with late books get a reminder with the right fee" ]
+      } ]
+    }
+  }
+}
