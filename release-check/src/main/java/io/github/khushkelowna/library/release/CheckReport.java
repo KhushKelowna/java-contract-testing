@@ -51,7 +51,9 @@ final class CheckReport {
       case BLOCKED ->
           "**Do not release:** "
               + changed
-              + ". Services are released one at a time, and there is no order that works.";
+              + (outcome.changed().size() == 1
+                  ? ". It does not work with the services around it."
+                  : ". Services are released one at a time, and there is no order that works.");
     };
   }
 

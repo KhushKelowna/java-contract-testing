@@ -45,7 +45,7 @@ a{color:inherit;text-underline-offset:3px}
 #list button[aria-pressed=true]{background:var(--ink);color:var(--page)}
 #list button:focus-visible{outline-offset:-3px}
 #list select{display:none}
-#card{padding:clamp(18px,2.6vw,32px)}
+#card{align-self:start;padding:clamp(18px,2.6vw,32px)}
 #story{margin-top:8px;color:var(--soft);font-size:17px}
 #map{display:block;width:100%;max-width:760px;height:auto;margin:18px auto 6px}
 #map text{fill:var(--ink);font:600 17px "Zilla Slab",Georgia,serif;text-anchor:middle}
