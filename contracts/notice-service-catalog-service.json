@@ -1,0 +1,58 @@
+{
+  "consumer" : {
+    "name" : "notice-service"
+  },
+  "interactions" : [ {
+    "description" : "a request for the title of a book",
+    "pending" : false,
+    "providerStates" : [ {
+      "name" : "book b1 has a copy on the shelf"
+    } ],
+    "request" : {
+      "method" : "GET",
+      "path" : "/books/b1"
+    },
+    "response" : {
+      "body" : {
+        "content" : {
+          "title" : "The Hobbit"
+        },
+        "contentType" : "application/json; charset=UTF-8",
+        "encoded" : false
+      },
+      "headers" : {
+        "Content-Type" : [ "application/json; charset=UTF-8" ]
+      },
+      "matchingRules" : {
+        "body" : {
+          "$.title" : {
+            "combine" : "AND",
+            "matchers" : [ {
+              "match" : "type"
+            } ]
+          }
+        },
+        "header" : {
+          "Content-Type" : {
+            "combine" : "AND",
+            "matchers" : [ {
+              "match" : "regex",
+              "regex" : "application/json(;\\s?charset=[\\w\\-]+)?"
+            } ]
+          }
+        }
+      },
+      "status" : 200
+    },
+    "transport" : "http",
+    "type" : "Synchronous/HTTP"
+  } ],
+  "metadata" : {
+    "pactSpecification" : {
+      "version" : "4.0"
+    }
+  },
+  "provider" : {
+    "name" : "catalog-service"
+  }
+}

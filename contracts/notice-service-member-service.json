@@ -1,0 +1,66 @@
+{
+  "consumer" : {
+    "name" : "notice-service"
+  },
+  "interactions" : [ {
+    "description" : "a request for how to reach a member",
+    "pending" : false,
+    "providerStates" : [ {
+      "name" : "member m1 is active"
+    } ],
+    "request" : {
+      "method" : "GET",
+      "path" : "/members/m1"
+    },
+    "response" : {
+      "body" : {
+        "content" : {
+          "email" : "ana@example.com",
+          "name" : "Ana Reyes"
+        },
+        "contentType" : "application/json; charset=UTF-8",
+        "encoded" : false
+      },
+      "headers" : {
+        "Content-Type" : [ "application/json; charset=UTF-8" ]
+      },
+      "matchingRules" : {
+        "body" : {
+          "$.email" : {
+            "combine" : "AND",
+            "matchers" : [ {
+              "match" : "regex",
+              "regex" : "[^@\\s]+@[^@\\s]+"
+            } ]
+          },
+          "$.name" : {
+            "combine" : "AND",
+            "matchers" : [ {
+              "match" : "type"
+            } ]
+          }
+        },
+        "header" : {
+          "Content-Type" : {
+            "combine" : "AND",
+            "matchers" : [ {
+              "match" : "regex",
+              "regex" : "application/json(;\\s?charset=[\\w\\-]+)?"
+            } ]
+          }
+        }
+      },
+      "status" : 200
+    },
+    "transport" : "http",
+    "type" : "Synchronous/HTTP"
+  } ],
+  "metadata" : {
+    "pactSpecification" : {
+      "version" : "4.0"
+    }
+  },
+  "provider" : {
+    "name" : "member-service"
+  }
+}
