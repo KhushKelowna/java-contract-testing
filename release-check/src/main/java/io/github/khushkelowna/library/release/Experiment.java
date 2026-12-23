@@ -53,12 +53,13 @@ final class Experiment {
       Path file = candidate.root().resolve(edit.file());
       Files.writeString(file, edit.applyTo(Files.readString(file)));
     }
+    ContractFiles.clearWritten(candidate, change.services());
     boolean ownTestsPass = build(candidate, change);
     if (!ownTestsPass) {
       throw new IOException(
           "%s: the team's own tests fail. See %s".formatted(change.id(), log(candidate)));
     }
-    ContractFiles.publish(candidate);
+    ContractFiles.publish(candidate, change.services());
     ReleaseCheck.Outcome contracts = ReleaseCheck.run(released, candidate);
     if (!contracts.changed().equals(new TreeSet<>(change.services()))) {
       throw new IOException(change.id() + " really changed " + contracts.changed());

@@ -7,7 +7,7 @@ REST Assured and Pact tests, and a release check that blocks a change that would
 
 - `docs/requirements.md` holds the requirements. Update it first when behaviour changes, and put the
   ID in the test's display name, e.g. `@DisplayName("REQ-REL-003: ...")`.
-- `contracts/` is written by the consumer tests. Never edit it by hand: run `mvn package`, then
+- `contracts/` is written by the consumer tests. Never edit it by hand: run `mvn clean package`, then
   `java -jar release-check/target/release-check.jar contracts`.
 - `changes.yaml` holds the experiment. `results/experiment.json` is written by the `experiment`
   command. Never edit it by hand.
@@ -36,7 +36,7 @@ REST Assured and Pact tests, and a release check that blocks a change that would
 - `mvn spotless:apply` formats, `mvn verify` runs every test.
 - `java -jar release-check/target/release-check.jar` lists the release check's commands.
 - `experiment --only <id>` tries one change (about 20 seconds). All of them take a few minutes.
-- After changing a service: `mvn package`, `contracts`, `experiment`, then commit the results.
+- After changing a service: `mvn clean package`, `contracts`, `experiment`, then commit the results.
 
 ## Git workflow
 

@@ -44,8 +44,13 @@ final class ContractFiles {
 
   /** Every contract the last test run wrote, by file name. */
   static TreeMap<String, String> written(Workspace workspace) throws IOException {
+    return written(workspace, workspace.services());
+  }
+
+  private static TreeMap<String, String> written(Workspace workspace, List<String> services)
+      throws IOException {
     TreeMap<String, String> contracts = new TreeMap<>();
-    for (String service : workspace.services()) {
+    for (String service : services) {
       Path directory = workspace.service(service).resolve("target/pacts");
       if (Files.isDirectory(directory)) {
         try (Stream<Path> files = Files.list(directory)) {
@@ -66,14 +71,36 @@ final class ContractFiles {
     return contracts;
   }
 
+  /** Forgets what an earlier test run wrote. Pact would add to those files, not replace them. */
+  static void clearWritten(Workspace workspace, List<String> consumers) throws IOException {
+    for (String consumer : consumers) {
+      Trees.delete(workspace.service(consumer).resolve("target/pacts"));
+    }
+  }
+
+  /** Replaces the published contracts of these consumers, and leaves those of others alone. */
+  static void publish(Workspace workspace, List<String> consumers) throws IOException {
+    for (Contract contract : Contract.loadAll(workspace.contracts())) {
+      if (consumers.contains(contract.consumer())) {
+        Files.delete(contract.file());
+      }
+    }
+    write(workspace, written(workspace, consumers));
+  }
+
   static void publish(Workspace workspace) throws IOException {
     TreeMap<String, String> written = written(workspace);
     if (written.isEmpty()) {
       throw new IOException("No contracts were written. Run the consumer tests first");
     }
     Trees.delete(workspace.contracts());
+    write(workspace, written);
+  }
+
+  private static void write(Workspace workspace, TreeMap<String, String> contracts)
+      throws IOException {
     Files.createDirectories(workspace.contracts());
-    for (var contract : written.entrySet()) {
+    for (var contract : contracts.entrySet()) {
       Files.writeString(workspace.contracts().resolve(contract.getKey()), contract.getValue());
     }
   }

@@ -87,7 +87,7 @@ To check your own change, build the released version in a second folder and comp
 
 ```sh
 git worktree add ../released main && (cd ../released && mvn package -DskipTests)
-mvn package && java -jar release-check/target/release-check.jar contracts
+mvn clean package && java -jar release-check/target/release-check.jar contracts
 java -jar release-check/target/release-check.jar check --released ../released
 ```
 
