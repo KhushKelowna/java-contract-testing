@@ -18,6 +18,15 @@ class SiteTest {
   }
 
   @Test
+  @DisplayName("REQ-SITE-001: leaves out lines that an edit does not change")
+  void showsOnlyTheChange() {
+    Change.Edit edit = new Change.Edit("A.java", "  int a;", "  int b;\n  int a;", null);
+
+    assertThat(Site.diff(edit, "class A {\n  int a;\n}\n"))
+        .isEqualTo(new Site.Diff("A.java", List.of(), List.of("int b;")));
+  }
+
+  @Test
   @DisplayName("REQ-SITE-001: text in the data cannot end the script it is in")
   void escapesData() throws IOException {
     Scoreboard score = new Scoreboard(0, 0, 0, 0, 0, 0);

@@ -133,7 +133,10 @@ final class Site {
   }
 
   private static String withoutId(String journey) {
-    return journey.replaceFirst("^REQ-[A-Z]+-\\d+: ", "");
+    String text = journey.replaceFirst("^REQ-[A-Z]+-\\d+: ", "");
+    return text.matches("m\\d.*")
+        ? "Member " + text
+        : Character.toUpperCase(text.charAt(0)) + text.substring(1);
   }
 
   /**
@@ -147,9 +150,19 @@ final class Site {
     int start = text.lastIndexOf('\n', at) + 1;
     int end = text.indexOf('\n', at + edit.find().length());
     end = end < 0 ? text.length() : end;
-    String before = text.substring(start, end);
-    String after = before.replace(edit.find(), edit.replace());
-    return new Diff(edit.file(), lines(before), lines(after));
+    List<String> before = new ArrayList<>(lines(text.substring(start, end)));
+    List<String> after =
+        new ArrayList<>(lines(text.substring(start, end).replace(edit.find(), edit.replace())));
+    // Lines that stay the same are not part of the change.
+    while (!before.isEmpty() && !after.isEmpty() && before.getLast().equals(after.getLast())) {
+      before.removeLast();
+      after.removeLast();
+    }
+    while (!before.isEmpty() && !after.isEmpty() && before.getFirst().equals(after.getFirst())) {
+      before.removeFirst();
+      after.removeFirst();
+    }
+    return new Diff(edit.file(), before, after);
   }
 
   private static List<String> lines(String text) {
