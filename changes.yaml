@@ -1,0 +1,613 @@
+# Thirty changes a team could really make to one of the services. `release-check experiment` makes
+# each one in a copy of this repository and records what every kind of test says about it.
+#
+# breaking:   hurts readers, and the contract check must block it
+# harmless:   hurts nobody, and the contract check must let it through
+# blind-spot: hurts readers, and the contract check does not see it. These are here on purpose.
+#
+# A blind spot names the service it hurts, why nothing noticed, and what to do instead.
+#
+# Each change includes the edits its team would make to its own tests, so its own build is green.
+changes:
+  - id: rename-title
+    kind: breaking
+    title: Rename title to name
+    services: [catalog-service]
+    story: The catalog will list films too, so the team picks a word that suits both.
+    impact: Reminder emails stop. The notices team reads the title.
+    edits:
+      - file: services/catalog-service/src/main/java/io/github/khushkelowna/library/catalog/Book.java
+        find: String title
+        replace: String name
+      - file: services/catalog-service/src/main/java/io/github/khushkelowna/library/catalog/Book.java
+        find: (id, title, author
+        replace: (id, name, author
+      - file: services/catalog-service/src/test/java/io/github/khushkelowna/library/catalog/CatalogApiTest.java
+        find: body("title"
+        replace: body("name"
+
+  - id: loan-period-as-text
+    kind: breaking
+    title: Send the loan period as text
+    services: [catalog-service]
+    story: The team moves to the ISO 8601 standard, where three weeks is written P21D.
+    impact: Nobody can borrow a book. The loan service expects a number of days.
+    edits:
+      - file: services/catalog-service/src/main/java/io/github/khushkelowna/library/catalog/Book.java
+        find: int loanDays
+        replace: String loanDays
+      - file: services/catalog-service/src/main/java/io/github/khushkelowna/library/catalog/CatalogStore.java
+        find: ", 21))"
+        replace: ", \"P21D\"))"
+        times: 3
+      - file: services/catalog-service/src/main/java/io/github/khushkelowna/library/catalog/CatalogStore.java
+        find: ", 14))"
+        replace: ", \"P14D\"))"
+      - file: services/catalog-service/src/test/java/io/github/khushkelowna/library/catalog/CatalogApiTest.java
+        find: equalTo(21)
+        replace: equalTo("P21D")
+      - file: services/catalog-service/src/test/java/io/github/khushkelowna/library/catalog/CatalogStoreTest.java
+        find: ", 21))"
+        replace: ", \"P21D\"))"
+      - file: services/catalog-service/src/test/java/io/github/khushkelowna/library/catalog/ProviderContractTest.java
+        find: ", 21))"
+        replace: ", \"P21D\"))"
+        times: 2
+
+  - id: wrap-in-data
+    kind: breaking
+    title: Wrap every book in a data object
+    services: [catalog-service]
+    story: The new API style guide puts every answer inside "data".
+    impact: Nobody can borrow a book, and reminder emails stop.
+    edits:
+      - file: services/catalog-service/src/main/java/io/github/khushkelowna/library/catalog/CatalogApp.java
+        find: ctx.json(book.get());
+        replace: ctx.json(Map.of("data", book.get()));
+      - file: services/catalog-service/src/test/java/io/github/khushkelowna/library/catalog/CatalogApiTest.java
+        find: |-
+          .body("id", equalTo("b1"))
+                  .body("title", equalTo("The Hobbit"))
+                  .body("author", equalTo("J. R. R. Tolkien"))
+                  .body("shelf", equalTo("F-12"))
+                  .body("copiesAvailable", equalTo(3))
+                  .body("loanDays", equalTo(21))
+        replace: |-
+          .rootPath("data")
+                  .body("id", equalTo("b1"))
+                  .body("title", equalTo("The Hobbit"))
+                  .body("author", equalTo("J. R. R. Tolkien"))
+                  .body("shelf", equalTo("F-12"))
+                  .body("copiesAvailable", equalTo(3))
+                  .body("loanDays", equalTo(21))
+
+  - id: no-copies-422
+    kind: breaking
+    title: Answer 422 instead of 409 when no copies are left
+    services: [catalog-service]
+    story: A code review says 422 describes the situation better.
+    impact: Readers see a server error instead of "every copy is on loan".
+    edits:
+      - file: services/catalog-service/src/main/java/io/github/khushkelowna/library/catalog/CatalogApp.java
+        find: error(ctx, 409,
+        replace: error(ctx, 422,
+      - file: services/catalog-service/src/test/java/io/github/khushkelowna/library/catalog/CatalogApiTest.java
+        find: statusCode(409)
+        replace: statusCode(422)
+
+  - id: move-checkouts
+    kind: breaking
+    title: Move the checkout address
+    services: [catalog-service]
+    story: The team tidies its addresses and calls checkouts "loans" everywhere.
+    impact: Nobody can borrow a book. The loan service still calls the old address.
+    edits:
+      - file: services/catalog-service/src/main/java/io/github/khushkelowna/library/catalog/CatalogApp.java
+        find: /books/{id}/checkouts
+        replace: /books/{id}/loans
+      - file: services/catalog-service/src/test/java/io/github/khushkelowna/library/catalog/CatalogApiTest.java
+        find: /checkouts
+        replace: /loans
+        times: 3
+
+  - id: lower-case-status
+    kind: breaking
+    title: Write the member status in lower case
+    services: [member-service]
+    story: The mobile team asked for lower-case values, like the rest of their data.
+    impact: Nobody can borrow a book. "active" is not a status the loan service knows.
+    edits:
+      - file: services/member-service/src/main/java/io/github/khushkelowna/library/member/MemberStatus.java
+        find: "  ACTIVE,\n  SUSPENDED"
+        replace: "  @com.fasterxml.jackson.annotation.JsonProperty(\"active\")\n  ACTIVE,\n  @com.fasterxml.jackson.annotation.JsonProperty(\"suspended\")\n  SUSPENDED"
+      - file: services/member-service/src/test/java/io/github/khushkelowna/library/member/MemberApiTest.java
+        find: ACTIVE
+        replace: active
+        times: 3
+      - file: services/member-service/src/test/java/io/github/khushkelowna/library/member/MemberApiTest.java
+        find: SUSPENDED
+        replace: suspended
+        times: 3
+
+  - id: hide-email
+    kind: breaking
+    title: Stop sending email addresses
+    services: [member-service]
+    story: A privacy review finds that the member lookup shows more than it should.
+    impact: Reminder emails stop. The notices team has no address to write to.
+    edits:
+      - file: services/member-service/src/main/java/io/github/khushkelowna/library/member/Member.java
+        find: String email,
+        replace: "@com.fasterxml.jackson.annotation.JsonIgnore String email,"
+      - file: services/member-service/src/test/java/io/github/khushkelowna/library/member/MemberApiTest.java
+        find: body("email", equalTo("ana@example.com"))
+        replace: body("email", equalTo(null))
+
+  - id: unknown-member-400
+    kind: breaking
+    title: Answer 400 instead of 404 for an unknown member
+    services: [member-service]
+    story: The team decides that an id nobody was ever given is a bad request.
+    impact: Staff see a server error instead of "there is no such member".
+    edits:
+      - file: services/member-service/src/main/java/io/github/khushkelowna/library/member/MemberApp.java
+        find: error(ctx, 404,
+        replace: error(ctx, 400,
+      - file: services/member-service/src/test/java/io/github/khushkelowna/library/member/MemberApiTest.java
+        find: statusCode(404)
+        replace: statusCode(400)
+        times: 2
+
+  - id: require-api-key
+    kind: breaking
+    title: Require an API key
+    services: [member-service]
+    story: Member data is personal, so the team closes the door to unknown callers.
+    impact: Nobody can borrow a book, and reminder emails stop. Neither caller has a key yet.
+    edits:
+      - file: services/member-service/src/main/java/io/github/khushkelowna/library/member/MemberApp.java
+        find: config.routes.post("/members", app::register);
+        replace: |-
+          config.routes.before(
+                        "/members/*",
+                        ctx -> {
+                          if (ctx.header("X-Api-Key") == null) {
+                            throw new io.javalin.http.UnauthorizedResponse("An API key is required");
+                          }
+                        });
+                    config.routes.post("/members", app::register);
+      - file: services/member-service/src/test/java/io/github/khushkelowna/library/member/MemberApiTest.java
+        find: .setContentType(ContentType.JSON)
+        replace: .setContentType(ContentType.JSON).addHeader("X-Api-Key", "test")
+
+  - id: day-first-dates
+    kind: breaking
+    title: Write dates with the day first
+    services: [loan-service]
+    story: Staff find 10/03/2026 easier to read than 2026-03-10.
+    impact: Reminder emails stop. The notices team cannot read the date.
+    edits:
+      - file: services/loan-service/src/main/java/io/github/khushkelowna/library/loan/LoanApp.java
+        find: loan.dueOn().toString()
+        replace: loan.dueOn().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+      - file: services/loan-service/src/test/java/io/github/khushkelowna/library/loan/LoanApiTest.java
+        find: equalTo("2026-04-06")
+        replace: equalTo("06/04/2026")
+        times: 2
+      - file: services/loan-service/src/test/java/io/github/khushkelowna/library/loan/LoanApiTest.java
+        find: contains("2026-03-10", "2026-03-15")
+        replace: contains("10/03/2026", "15/03/2026")
+
+  - id: plain-list
+    kind: breaking
+    title: Return a plain list of loans
+    services: [loan-service]
+    story: The object around the list has only one field, so it looks like clutter.
+    impact: Reminder emails stop. The notices team looks for "loans" inside an object.
+    edits:
+      - file: services/loan-service/src/main/java/io/github/khushkelowna/library/loan/LoanApp.java
+        find: ctx.json(Map.of("loans", loans));
+        replace: ctx.json(loans);
+      - file: services/loan-service/src/test/java/io/github/khushkelowna/library/loan/LoanApiTest.java
+        find: body("loans.
+        replace: body("
+        times: 3
+
+  - id: rename-due-before
+    kind: breaking
+    title: Rename the dueBefore filter
+    services: [loan-service]
+    story: Other lists already use "before", so this one should match.
+    impact: Reminder emails stop. The notices team still sends dueBefore.
+    edits:
+      - file: services/loan-service/src/main/java/io/github/khushkelowna/library/loan/LoanApp.java
+        find: ctx.queryParam("dueBefore")
+        replace: ctx.queryParam("before")
+      - file: services/loan-service/src/test/java/io/github/khushkelowna/library/loan/LoanApiTest.java
+        find: dueBefore
+        replace: before
+        times: 3
+
+  - id: move-late-fee
+    kind: breaking
+    title: Move the late fee to its own address
+    services: [loan-service]
+    story: Fees are getting complicated, so they get an address of their own.
+    impact: Reminder emails stop. The notices team reads the fee with the loan.
+    edits:
+      - file: services/loan-service/src/main/java/io/github/khushkelowna/library/loan/LoanApp.java
+        find: |2-
+              json.put("lateFeeCents", loan.lateFeeCents(today()));
+        replace: ""
+      - file: services/loan-service/src/main/java/io/github/khushkelowna/library/loan/LoanApp.java
+        find: config.routes.get("/loans/{id}", app::get);
+        replace: |-
+          config.routes.get("/loans/{id}", app::get);
+                    config.routes.get("/loans/{id}/late-fee", app::lateFee);
+      - file: services/loan-service/src/main/java/io/github/khushkelowna/library/loan/LoanApp.java
+        find: |2-
+            private void giveBack(Context ctx) {
+        replace: |2-
+            private void lateFee(Context ctx) {
+              store
+                  .find(ctx.pathParam("id"))
+                  .ifPresentOrElse(
+                      loan -> ctx.json(Map.of("lateFeeCents", loan.lateFeeCents(today()))),
+                      () -> loanNotFound(ctx));
+            }
+
+            private void giveBack(Context ctx) {
+      - file: services/loan-service/src/test/java/io/github/khushkelowna/library/loan/LoanApiTest.java
+        find: |-
+          .body("status", equalTo("OPEN"))
+                      .body("lateFeeCents", equalTo(0))
+        replace: .body("status", equalTo("OPEN"))
+      - file: services/loan-service/src/test/java/io/github/khushkelowna/library/loan/LoanApiTest.java
+        find: |-
+          .body("loans.dueOn", contains("2026-03-10", "2026-03-15"))
+                  .body("loans.lateFeeCents", contains(150, 25));
+        replace: |-
+          .body("loans.dueOn", contains("2026-03-10", "2026-03-15"));
+              given(api).get("/loans/l1/late-fee").then().body("lateFeeCents", equalTo(150));
+
+  - id: read-missing-field
+    kind: breaking
+    title: Use a field that does not exist yet
+    services: [notice-service]
+    story: Reminders should greet people by the name they prefer. The membership team promised the field.
+    impact: Reminder emails stop. The field is not in production yet.
+    edits:
+      - file: services/notice-service/src/main/java/io/github/khushkelowna/library/notice/Members.java
+        find: String name, String email
+        replace: String preferredName, String email
+      - file: services/notice-service/src/main/java/io/github/khushkelowna/library/notice/Reminder.java
+        find: member.name()
+        replace: member.preferredName()
+      - file: services/notice-service/src/test/java/io/github/khushkelowna/library/notice/MemberContractTest.java
+        find: stringType("name"
+        replace: stringType("preferredName"
+
+  - id: call-missing-address
+    kind: breaking
+    title: Call an address that does not exist yet
+    services: [loan-service]
+    story: The catalog team announced a new checkout address, and the lending team switches early.
+    impact: Nobody can borrow a book. The new address is not in production yet.
+    edits:
+      - file: services/loan-service/src/main/java/io/github/khushkelowna/library/loan/HttpCatalog.java
+        find: /checkouts
+        replace: /loans
+      - file: services/loan-service/src/test/java/io/github/khushkelowna/library/loan/CatalogContractTest.java
+        find: /books/b1/checkouts
+        replace: /books/b1/loans
+        times: 2
+
+  - id: rename-title-everywhere
+    kind: breaking
+    title: Rename title in both services at once
+    services: [catalog-service, notice-service]
+    story: One pull request changes both sides, so every test in it passes.
+    impact: Reminder emails stop during the release, whichever service goes first.
+    edits:
+      - file: services/catalog-service/src/main/java/io/github/khushkelowna/library/catalog/Book.java
+        find: String title
+        replace: String name
+      - file: services/catalog-service/src/main/java/io/github/khushkelowna/library/catalog/Book.java
+        find: (id, title, author
+        replace: (id, name, author
+      - file: services/catalog-service/src/test/java/io/github/khushkelowna/library/catalog/CatalogApiTest.java
+        find: body("title"
+        replace: body("name"
+      - file: services/notice-service/src/main/java/io/github/khushkelowna/library/notice/Books.java
+        find: String title
+        replace: String name
+      - file: services/notice-service/src/main/java/io/github/khushkelowna/library/notice/Reminder.java
+        find: book.title()
+        replace: book.name()
+        times: 2
+      - file: services/notice-service/src/test/java/io/github/khushkelowna/library/notice/CatalogContractTest.java
+        find: stringType("title"
+        replace: stringType("name"
+
+  - id: lower-case-status-everywhere
+    kind: breaking
+    title: Change the status values in both services at once
+    services: [member-service, loan-service]
+    story: The two teams agree on lower case and change both sides together.
+    impact: Nobody can borrow a book during the release, whichever service goes first.
+    edits:
+      - file: services/member-service/src/main/java/io/github/khushkelowna/library/member/MemberStatus.java
+        find: "  ACTIVE,\n  SUSPENDED"
+        replace: "  @com.fasterxml.jackson.annotation.JsonProperty(\"active\")\n  ACTIVE,\n  @com.fasterxml.jackson.annotation.JsonProperty(\"suspended\")\n  SUSPENDED"
+      - file: services/member-service/src/test/java/io/github/khushkelowna/library/member/MemberApiTest.java
+        find: ACTIVE
+        replace: active
+        times: 3
+      - file: services/member-service/src/test/java/io/github/khushkelowna/library/member/MemberApiTest.java
+        find: SUSPENDED
+        replace: suspended
+        times: 3
+      - file: services/loan-service/src/main/java/io/github/khushkelowna/library/loan/Members.java
+        find: "    ACTIVE,\n    SUSPENDED"
+        replace: "    @com.fasterxml.jackson.annotation.JsonProperty(\"active\")\n    ACTIVE,\n    @com.fasterxml.jackson.annotation.JsonProperty(\"suspended\")\n    SUSPENDED"
+      - file: services/loan-service/src/test/java/io/github/khushkelowna/library/loan/MemberContractTest.java
+        find: '"ACTIVE"'
+        replace: '"active"'
+      - file: services/loan-service/src/test/java/io/github/khushkelowna/library/loan/MemberContractTest.java
+        find: '"SUSPENDED"'
+        replace: '"suspended"'
+
+  - id: add-format
+    kind: harmless
+    title: Add a field
+    services: [catalog-service]
+    story: The catalog starts to say whether a book is on paper.
+    impact: Nobody. Consumers ignore fields they do not know.
+    edits:
+      - file: services/catalog-service/src/main/java/io/github/khushkelowna/library/catalog/Book.java
+        find: |2-
+            Book withCopies(int copies) {
+        replace: |2-
+            @com.fasterxml.jackson.annotation.JsonProperty
+            public String format() {
+              return "PAPER";
+            }
+
+            Book withCopies(int copies) {
+
+  - id: remove-shelf
+    kind: harmless
+    title: Remove a field nobody reads
+    services: [catalog-service]
+    story: Shelf codes are out of date, so the team wants to delete them.
+    impact: Nobody. The contracts prove that no other service reads the shelf.
+    edits:
+      - file: services/catalog-service/src/main/java/io/github/khushkelowna/library/catalog/Book.java
+        find: String shelf
+        replace: "@com.fasterxml.jackson.annotation.JsonIgnore String shelf"
+      - file: services/catalog-service/src/test/java/io/github/khushkelowna/library/catalog/CatalogApiTest.java
+        find: body("shelf", equalTo("F-12"))
+        replace: body("shelf", equalTo(null))
+
+  - id: rename-unread-field
+    kind: harmless
+    title: Rename a field nobody reads
+    services: [catalog-service]
+    story: The team prefers availableCopies to copiesAvailable.
+    impact: Nobody. It looks just like the title change, but no other service reads this field.
+    edits:
+      - file: services/catalog-service/src/main/java/io/github/khushkelowna/library/catalog/Book.java
+        find: int copiesAvailable
+        replace: "@com.fasterxml.jackson.annotation.JsonProperty(\"availableCopies\") int copiesAvailable"
+      - file: services/catalog-service/src/test/java/io/github/khushkelowna/library/catalog/CatalogApiTest.java
+        find: |-
+          .body("copiesAvailable", equalTo(3))
+                  .body("loanDays"
+        replace: |-
+          .body("availableCopies", equalTo(3))
+                  .body("loanDays"
+
+  - id: both-names
+    kind: harmless
+    title: Send the title under both names
+    services: [catalog-service]
+    story: The safe way to rename a field. The old name goes away when nobody reads it any more.
+    impact: Nobody. The old name still works.
+    edits:
+      - file: services/catalog-service/src/main/java/io/github/khushkelowna/library/catalog/Book.java
+        find: |2-
+            Book withCopies(int copies) {
+        replace: |2-
+            @com.fasterxml.jackson.annotation.JsonProperty
+            public String name() {
+              return title;
+            }
+
+            Book withCopies(int copies) {
+
+  - id: rename-error-code
+    kind: harmless
+    title: Rename an error code
+    services: [member-service]
+    story: The team makes its error codes more consistent.
+    impact: Nobody. The other services only look at the status, 404.
+    edits:
+      - file: services/member-service/src/main/java/io/github/khushkelowna/library/member/MemberApp.java
+        find: '"MEMBER_NOT_FOUND"'
+        replace: '"UNKNOWN_MEMBER"'
+      - file: services/member-service/src/test/java/io/github/khushkelowna/library/member/MemberApiTest.java
+        find: '"MEMBER_NOT_FOUND"'
+        replace: '"UNKNOWN_MEMBER"'
+
+  - id: reorder-fields
+    kind: harmless
+    title: Change the order of the fields
+    services: [loan-service]
+    story: The status moves to the top, where people look first.
+    impact: Nobody. The order of fields has no meaning in JSON.
+    edits:
+      - file: services/loan-service/src/main/java/io/github/khushkelowna/library/loan/LoanApp.java
+        find: |2-
+              json.put("id", loan.id());
+        replace: |2-
+              json.put("status", loan.status());
+              json.put("id", loan.id());
+      - file: services/loan-service/src/main/java/io/github/khushkelowna/library/loan/LoanApp.java
+        find: |2-
+              json.put("dueOn", loan.dueOn().toString());
+              json.put("status", loan.status());
+        replace: |2-
+              json.put("dueOn", loan.dueOn().toString());
+
+  - id: optional-filter
+    kind: harmless
+    title: Add an optional filter
+    services: [loan-service]
+    story: Staff want to see the late loans of one member.
+    impact: Nobody. Requests without the filter work as before.
+    edits:
+      - file: services/loan-service/src/main/java/io/github/khushkelowna/library/loan/LoanApp.java
+        find: store.openDueBefore(day.get()).stream().map(this::toJson).toList();
+        replace: |-
+          store.openDueBefore(day.get()).stream()
+                      .filter(
+                          loan ->
+                              ctx.queryParam("memberId") == null
+                                  || loan.memberId().equals(ctx.queryParam("memberId")))
+                      .map(this::toJson)
+                      .toList();
+
+  - id: rewrite-search
+    kind: harmless
+    title: Rewrite the search for late loans
+    services: [loan-service]
+    story: The code gets simpler. What the service answers stays the same.
+    impact: Nobody. Contracts describe behaviour, not code.
+    edits:
+      - file: services/loan-service/src/main/java/io/github/khushkelowna/library/loan/LoanStore.java
+        find: |-
+          return loans.values().stream()
+                  .filter(loan -> loan.isOpen() && loan.dueOn().isBefore(day))
+                  .sorted(Comparator.comparing(Loan::dueOn))
+                  .toList();
+        replace: |-
+          List<Loan> late = new java.util.ArrayList<>();
+              for (Loan loan : loans.values()) {
+                if (loan.isOpen() && loan.dueOn().isBefore(day)) {
+                  late.add(loan);
+                }
+              }
+              late.sort(Comparator.comparing(Loan::dueOn));
+              return late;
+
+  - id: add-then-use
+    kind: harmless
+    title: Add a field and start using it
+    services: [member-service, notice-service]
+    story: One pull request adds the preferred name and greets people with it.
+    impact: Nobody, as long as the membership team releases first. The check says so.
+    edits:
+      - file: services/member-service/src/main/java/io/github/khushkelowna/library/member/Member.java
+        find: |2-
+            Member withStatus(
+        replace: |2-
+            @com.fasterxml.jackson.annotation.JsonProperty
+            public String preferredName() {
+              return name;
+            }
+
+            Member withStatus(
+      - file: services/notice-service/src/main/java/io/github/khushkelowna/library/notice/Members.java
+        find: String name, String email
+        replace: String preferredName, String email
+      - file: services/notice-service/src/main/java/io/github/khushkelowna/library/notice/Reminder.java
+        find: member.name()
+        replace: member.preferredName()
+      - file: services/notice-service/src/test/java/io/github/khushkelowna/library/notice/MemberContractTest.java
+        find: stringType("name"
+        replace: stringType("preferredName"
+
+  - id: new-status
+    kind: blind-spot
+    title: Add a new member status
+    services: [member-service]
+    story: Members with a higher limit become PREMIUM.
+    impact: Premium members cannot borrow. The loan service does not know the new status.
+    hurts: loan-service
+    why: The contract was written before this status existed, so nothing in it asks about one.
+    instead: Agree that new values can appear, and give the consumer a rule for values it does not know.
+    edits:
+      - file: services/member-service/src/main/java/io/github/khushkelowna/library/member/MemberStatus.java
+        find: "  ACTIVE,"
+        replace: "  ACTIVE,\n  PREMIUM,"
+      - file: services/member-service/src/main/java/io/github/khushkelowna/library/member/MemberStore.java
+        find: '"chloe@example.com", MemberStatus.ACTIVE'
+        replace: '"chloe@example.com", MemberStatus.PREMIUM'
+
+  - id: fee-per-day
+    kind: blind-spot
+    title: Send the fee per day instead of the total
+    services: [loan-service]
+    story: The lending team wants callers to multiply it themselves.
+    impact: Reminders ask for 25 cents when the reader owes $1.50.
+    hurts: notice-service
+    why: It is still a whole number of cents, so its shape is right and only its meaning changed.
+    instead: Give a new meaning a new name. Then it is a rename, which the check catches.
+    edits:
+      - file: services/loan-service/src/main/java/io/github/khushkelowna/library/loan/LoanApp.java
+        find: loan.lateFeeCents(today()));
+        replace: "loan.lateFeeCents(today()) > 0 ? Loan.LATE_FEE_CENTS_PER_DAY : 0);"
+      - file: services/loan-service/src/test/java/io/github/khushkelowna/library/loan/LoanApiTest.java
+        find: contains(150, 25)
+        replace: contains(25, 25)
+
+  - id: include-due-today
+    kind: blind-spot
+    title: Count books due today as late
+    services: [loan-service]
+    story: The team reads "due before" as "due on or before".
+    impact: Readers get a reminder for a book that is not late.
+    hurts: notice-service
+    why: The contract sets up one late book. It never says that a book due today must be left out.
+    instead: Add a contract example at the boundary, with a book that is due today.
+    edits:
+      - file: services/loan-service/src/main/java/io/github/khushkelowna/library/loan/LoanStore.java
+        find: loan.dueOn().isBefore(day))
+        replace: "!loan.dueOn().isAfter(day))"
+      - file: services/loan-service/src/test/java/io/github/khushkelowna/library/loan/LoanApiTest.java
+        find: contains("l1", "l2")
+        replace: contains("l1", "l2", "l3")
+      - file: services/loan-service/src/test/java/io/github/khushkelowna/library/loan/LoanApiTest.java
+        find: contains("2026-03-10", "2026-03-15")
+        replace: contains("2026-03-10", "2026-03-15", "2026-03-16")
+      - file: services/loan-service/src/test/java/io/github/khushkelowna/library/loan/LoanApiTest.java
+        find: contains(150, 25)
+        replace: contains(150, 25, 0)
+
+  - id: first-page-only
+    kind: blind-spot
+    title: Split the list into pages
+    services: [loan-service]
+    story: Long lists are slow, so callers must now ask for page two. A page holds one loan in this demo.
+    impact: Only the first reader gets a reminder.
+    hurts: notice-service
+    why: The contract has one late book, and one book fits on the first page.
+    instead: Send every page unless the caller asks for a limit, or add a contract example with a longer list.
+    edits:
+      - file: services/loan-service/src/main/java/io/github/khushkelowna/library/loan/LoanApp.java
+        find: store.openDueBefore(day.get()).stream().map(this::toJson).toList();
+        replace: |-
+          store.openDueBefore(day.get()).stream()
+                      .skip(ctx.queryParam("page") == null ? 0 : 1)
+                      .limit(1)
+                      .map(this::toJson)
+                      .toList();
+      - file: services/loan-service/src/test/java/io/github/khushkelowna/library/loan/LoanApiTest.java
+        find: |-
+          .body("loans.id", contains("l1", "l2"))
+                  .body("loans.dueOn", contains("2026-03-10", "2026-03-15"))
+                  .body("loans.lateFeeCents", contains(150, 25));
+        replace: |-
+          .body("loans.id", contains("l1"))
+                  .body("loans.dueOn", contains("2026-03-10"))
+                  .body("loans.lateFeeCents", contains(150));

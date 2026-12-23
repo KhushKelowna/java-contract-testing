@@ -1,0 +1,119 @@
+{
+  "consumer" : {
+    "name" : "loan-service"
+  },
+  "interactions" : [ {
+    "description" : "a check of a member that does not exist",
+    "pending" : false,
+    "providerStates" : [ {
+      "name" : "member m1 does not exist"
+    } ],
+    "request" : {
+      "method" : "GET",
+      "path" : "/members/m1"
+    },
+    "response" : {
+      "status" : 404
+    },
+    "transport" : "http",
+    "type" : "Synchronous/HTTP"
+  }, {
+    "description" : "a check of whether a suspended member may borrow",
+    "pending" : false,
+    "providerStates" : [ {
+      "name" : "member m1 is suspended"
+    } ],
+    "request" : {
+      "method" : "GET",
+      "path" : "/members/m1"
+    },
+    "response" : {
+      "body" : {
+        "content" : {
+          "loanLimit" : 3,
+          "status" : "SUSPENDED"
+        },
+        "contentType" : "application/json; charset=UTF-8",
+        "encoded" : false
+      },
+      "headers" : {
+        "Content-Type" : [ "application/json; charset=UTF-8" ]
+      },
+      "matchingRules" : {
+        "body" : {
+          "$.loanLimit" : {
+            "combine" : "AND",
+            "matchers" : [ {
+              "match" : "integer"
+            } ]
+          }
+        },
+        "header" : {
+          "Content-Type" : {
+            "combine" : "AND",
+            "matchers" : [ {
+              "match" : "regex",
+              "regex" : "application/json(;\\s?charset=[\\w\\-]+)?"
+            } ]
+          }
+        }
+      },
+      "status" : 200
+    },
+    "transport" : "http",
+    "type" : "Synchronous/HTTP"
+  }, {
+    "description" : "a check of whether an active member may borrow",
+    "pending" : false,
+    "providerStates" : [ {
+      "name" : "member m1 is active"
+    } ],
+    "request" : {
+      "method" : "GET",
+      "path" : "/members/m1"
+    },
+    "response" : {
+      "body" : {
+        "content" : {
+          "loanLimit" : 3,
+          "status" : "ACTIVE"
+        },
+        "contentType" : "application/json; charset=UTF-8",
+        "encoded" : false
+      },
+      "headers" : {
+        "Content-Type" : [ "application/json; charset=UTF-8" ]
+      },
+      "matchingRules" : {
+        "body" : {
+          "$.loanLimit" : {
+            "combine" : "AND",
+            "matchers" : [ {
+              "match" : "integer"
+            } ]
+          }
+        },
+        "header" : {
+          "Content-Type" : {
+            "combine" : "AND",
+            "matchers" : [ {
+              "match" : "regex",
+              "regex" : "application/json(;\\s?charset=[\\w\\-]+)?"
+            } ]
+          }
+        }
+      },
+      "status" : 200
+    },
+    "transport" : "http",
+    "type" : "Synchronous/HTTP"
+  } ],
+  "metadata" : {
+    "pactSpecification" : {
+      "version" : "4.0"
+    }
+  },
+  "provider" : {
+    "name" : "member-service"
+  }
+}

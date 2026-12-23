@@ -1,0 +1,98 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  pact_do_not_track: "true"
+
+jobs:
+  # REQ-CI-001: formatting, every test, and contracts that match what the consumers need.
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - name: Formatting
+        run: mvn --batch-mode --no-transfer-progress spotless:check
+      - name: All tests
+        run: mvn --batch-mode --no-transfer-progress package
+      - name: Contracts are up to date
+        run: java -jar release-check/target/release-check.jar contracts --check
+      - name: Test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: "**/target/surefire-reports/*.txt"
+
+  # REQ-CI-001: every change in changes.yaml still gets the recorded result.
+  experiment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - name: Build
+        run: mvn --batch-mode --no-transfer-progress package -DskipTests
+      # Downloads the test runner, so that the experiment can build without the network.
+      - name: Prepare the test runner
+        run: mvn --batch-mode --no-transfer-progress package --projects services/catalog-service
+      - name: Try every change
+        run: java -jar release-check/target/release-check.jar experiment --check --jobs 4
+
+  # REQ-CI-002: could this pull request be released on top of what is on the base branch?
+  release-check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: new
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: released
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+          cache-dependency-path: new/**/pom.xml
+      - name: Build both versions
+        run: |
+          mvn --batch-mode --no-transfer-progress --file new/pom.xml package -DskipTests
+          # The first pull request has no released version to compare with.
+          if [ -f released/pom.xml ]; then
+            mvn --batch-mode --no-transfer-progress --file released/pom.xml package -DskipTests
+          fi
+      - name: Release check
+        run: |
+          if [ ! -f released/pom.xml ]; then
+            echo "Nothing is released yet, so there is nothing to break." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          status=0
+          java -jar new/release-check/target/release-check.jar check \
+            --released released --new new --report report.md || status=$?
+          if [ -f report.md ]; then cat report.md >> "$GITHUB_STEP_SUMMARY"; fi
+          exit "$status"

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Contract testing in Java</title>
+<meta name="description" content="Four small Java services, thirty real code changes, and what each kind of test says about them.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%23c4202b'/><path d='M4 8h8M9 5l3 3-3 3' stroke='white' stroke-width='2' fill='none'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="band hero">
+  <div>
+  <h1>The contract check stopped <span id="blocked"></span> of <span id="harmful"></span> changes that would have broken another team</h1>
+  <p>Four small services run a made-up library, and each belongs to a different team. We made <span id="total"></span> real code changes and recorded what every kind of test said. Pick one.</p>
+  </div>
+  <div id="picks"></div>
+</header>
+
+<main>
+<section class="band desk" aria-label="Try a change">
+  <nav id="list" aria-label="Changes"></nav>
+  <article id="card" aria-live="polite">
+    <h2 id="title"></h2>
+    <p id="story"></p>
+    <svg id="map" viewBox="0 0 640 330" role="img" aria-labelledby="map-text"><title id="map-text"></title></svg>
+    <ol id="verdicts"></ol>
+    <div id="impact"></div>
+    <div id="detail"></div>
+  </article>
+</section>
+
+<section class="band score">
+  <h2>What each kind of test caught</h2>
+  <div id="bars"></div>
+  <p>Every team updates its own tests together with its code, as teams do. That is why those tests always pass, and why they cannot warn anyone else.</p>
+</section>
+
+<section class="band blind">
+  <h2><span id="missed"></span> changes got past the contract check</h2>
+  <p>A contract describes the shape of an answer and a few examples. It does not know what the answer means. These are in the experiment on purpose.</p>
+  <div id="blind"></div>
+</section>
+
+<section class="band how">
+  <h2>How the check works</h2>
+  <ol>
+    <li><h3>Each team writes down what it needs</h3><p>The notices team's tests run its real code against a stand-in for the lending service. Pact records every request and the fields the code reads. That file is the contract.</p></li>
+    <li><h3>The other team replays it</h3><p>When the lending team changes its service, the recorded requests run against the new version. A missing field or a different status fails the build, and the report names the team that depends on it.</p></li>
+    <li><h3>Every step of the release is checked</h3><p>Services never switch at the same moment. The check tries each mix of old and new, and says whether the change is safe, safe in one order, or blocked.</p></li>
+  </ol>
+</section>
+</main>
+
+<footer class="band">
+  <p>Built with Java 21, REST Assured, Pact and Claude Code. The numbers come from <a href="https://github.com/KhushKelowna/java-contract-testing/blob/main/results/experiment.json">a file that every pull request re-creates and compares</a>.</p>
+  <p><a href="https://github.com/KhushKelowna/java-contract-testing">Read the code on GitHub</a></p>
+</footer>
+<noscript><p class="band">This page needs JavaScript. The same results are in the repository.</p></noscript>
+<script type="application/json" id="data">{{DATA}}</script>
+<script src="page.js"></script>
+</body>
+</html>

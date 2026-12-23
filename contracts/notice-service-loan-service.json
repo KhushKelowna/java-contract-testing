@@ -1,0 +1,131 @@
+{
+  "consumer" : {
+    "name" : "notice-service"
+  },
+  "interactions" : [ {
+    "description" : "a request for late loans",
+    "pending" : false,
+    "providerStates" : [ {
+      "name" : "member m1 has a book that was due on 2026-03-10"
+    } ],
+    "request" : {
+      "method" : "GET",
+      "path" : "/loans",
+      "query" : {
+        "dueBefore" : [ "2026-03-16" ]
+      }
+    },
+    "response" : {
+      "body" : {
+        "content" : {
+          "loans" : [ {
+            "bookId" : "b1",
+            "dueOn" : "2026-03-10",
+            "lateFeeCents" : 150,
+            "memberId" : "m1"
+          } ]
+        },
+        "contentType" : "application/json; charset=UTF-8",
+        "encoded" : false
+      },
+      "headers" : {
+        "Content-Type" : [ "application/json; charset=UTF-8" ]
+      },
+      "matchingRules" : {
+        "body" : {
+          "$.loans" : {
+            "combine" : "AND",
+            "matchers" : [ {
+              "match" : "type",
+              "min" : 1
+            } ]
+          },
+          "$.loans[*].bookId" : {
+            "combine" : "AND",
+            "matchers" : [ {
+              "match" : "type"
+            } ]
+          },
+          "$.loans[*].dueOn" : {
+            "combine" : "AND",
+            "matchers" : [ {
+              "match" : "regex",
+              "regex" : "\\d{4}-\\d{2}-\\d{2}"
+            } ]
+          },
+          "$.loans[*].lateFeeCents" : {
+            "combine" : "AND",
+            "matchers" : [ {
+              "match" : "integer"
+            } ]
+          },
+          "$.loans[*].memberId" : {
+            "combine" : "AND",
+            "matchers" : [ {
+              "match" : "type"
+            } ]
+          }
+        },
+        "header" : {
+          "Content-Type" : {
+            "combine" : "AND",
+            "matchers" : [ {
+              "match" : "regex",
+              "regex" : "application/json(;\\s?charset=[\\w\\-]+)?"
+            } ]
+          }
+        }
+      },
+      "status" : 200
+    },
+    "transport" : "http",
+    "type" : "Synchronous/HTTP"
+  }, {
+    "description" : "a request for late loans when there are none",
+    "pending" : false,
+    "providerStates" : [ {
+      "name" : "no book is late"
+    } ],
+    "request" : {
+      "method" : "GET",
+      "path" : "/loans",
+      "query" : {
+        "dueBefore" : [ "2026-03-16" ]
+      }
+    },
+    "response" : {
+      "body" : {
+        "content" : {
+          "loans" : [ ]
+        },
+        "contentType" : "application/json; charset=UTF-8",
+        "encoded" : false
+      },
+      "headers" : {
+        "Content-Type" : [ "application/json; charset=UTF-8" ]
+      },
+      "matchingRules" : {
+        "header" : {
+          "Content-Type" : {
+            "combine" : "AND",
+            "matchers" : [ {
+              "match" : "regex",
+              "regex" : "application/json(;\\s?charset=[\\w\\-]+)?"
+            } ]
+          }
+        }
+      },
+      "status" : 200
+    },
+    "transport" : "http",
+    "type" : "Synchronous/HTTP"
+  } ],
+  "metadata" : {
+    "pactSpecification" : {
+      "version" : "4.0"
+    }
+  },
+  "provider" : {
+    "name" : "loan-service"
+  }
+}
